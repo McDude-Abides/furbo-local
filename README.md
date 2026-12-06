@@ -63,3 +63,15 @@ or involved.
 While the RTSP library is patched, RTSP accepts any credentials — this is only safe
 because the camera is firewalled on an isolated IoT VLAN with no WAN egress and no inbound.
 Never port-forward it.
+
+## License
+Copyright (C) 2026 McDude-Abides.
+
+This project is free software: you can redistribute it and/or modify it under the terms of
+the **GNU Affero General Public License, version 3 or later** (AGPL-3.0-or-later) — see
+[`LICENSE`](LICENSE). It is distributed WITHOUT ANY WARRANTY. Notably, under AGPL §13, if
+you run a modified version as a network-accessible service, you must offer that service's
+users the corresponding source of your modified version.
+
+Third-party research cloned under `reference/` is git-ignored and **not** redistributed
+here; it keeps its own terms (see the credits in [`docs/device-api.md`](docs/device-api.md)).

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Reusable ldc.cgi command runner for a Furbo 2.5T/3 you own.
 
 Authenticated control-CGI access over HTTPS, via the digest login (realm quirk: the

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Patch the RTSP library on a Furbo you own so remote clients authenticate.
 
 The stock `libamprotocol-rtsp.so` has an `authenticate` routine + four loopback
