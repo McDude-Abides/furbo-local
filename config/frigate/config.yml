@@ -1,0 +1,45 @@
+mqtt:
+  enabled: false
+
+detectors:
+  cpu1:
+    type: cpu
+
+ffmpeg:
+  # pull from our go2rtc restream over TCP
+  input_args: preset-rtsp-restream
+
+cameras:
+  furbo:
+    enabled: true
+    ffmpeg:
+      inputs:
+        - path: rtsp://furbo-go2rtc:8554/furbo
+          roles: [record, audio]
+        - path: rtsp://furbo-go2rtc:8554/furbo_sub
+          roles: [detect]
+    detect:
+      enabled: true
+      width: 640
+      height: 360
+      fps: 5
+    objects:
+      track: [person, dog]
+    audio:
+      enabled: true
+      listen: [bark]
+    record:
+      enabled: true
+      alerts:
+        retain: {days: 30, mode: motion}
+      detections:
+        retain: {days: 30, mode: motion}
+      continuous:
+        days: 7
+      motion:
+        days: 0
+    snapshots:
+      enabled: true
+      retain:
+        default: 30
+version: 0.18-0

@@ -1,0 +1,70 @@
+# furbo-local stack. Services are staged in per phase — see docs/architecture.md.
+# Nothing here works until Phase 0 recovers credentials and the RTSP path into .env.
+#
+# Bring services up incrementally, e.g.:
+#   docker compose up -d go2rtc           # Phase 1
+#   docker compose up -d frigate          # Phase 2
+#   docker compose up -d furbo-control     # Phase 3
+#   docker compose up -d tailscale         # Phase 5
+
+services:
+  # --- Phase 1: ingest + restream + two-way audio ---
+  go2rtc:
+    image: alexxit/go2rtc:latest
+    container_name: furbo-go2rtc
+    restart: unless-stopped
+    # On the shared bridge network so Frigate reaches it by name (host firewall blocks
+    # container->host). Ports mapped for LAN viewing; WebRTC advertises host IP via
+    # webrtc.candidates in go2rtc.yaml.
+    ports:
+      - "1984:1984"       # UI / API (LAN viewing)
+      - "8554:8554"       # RTSP restream
+      - "8555:8555/tcp"   # WebRTC
+      - "8555:8555/udp"
+    volumes:
+      - ./config/go2rtc:/config
+    env_file: .env
+    # config/go2rtc/go2rtc.yaml is written in Phase 1 from the recovered creds.
+
+  # --- Phase 2: local NVR + detection/alerts ---
+  frigate:
+    image: ghcr.io/blakeblackshear/frigate:stable
+    container_name: furbo-frigate
+    restart: unless-stopped
+    shm_size: "256mb"
+    volumes:
+      - ./config/frigate:/config
+      - ./media/frigate:/media/frigate
+    env_file: .env
+    ports:
+      - "5000:5000"      # UI (bind to Tailscale/LAN only in prod)
+    profiles: ["phase2"]   # not started by default until configured
+
+  # --- Phase 3: reversed treat-toss / audio control ---
+  furbo-control:
+    build: ./services/furbo-control
+    container_name: furbo-control
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "8099:8099"
+    profiles: ["phase3"]
+
+  # --- Phase 4 (HomeKit via Scrypted) removed 2026-12-06: not wanted; added an
+  #     app + attack surface without new capability (Frigate already records/detects,
+  #     go2rtc already serves live view). See docs/recon.md. ---
+
+  # --- Phase 5: remote access ---
+  tailscale:
+    image: tailscale/tailscale:latest
+    container_name: furbo-tailscale
+    restart: unless-stopped
+    hostname: furbo-local
+    environment:
+      - TS_AUTHKEY=${TS_AUTHKEY}
+      - TS_STATE_DIR=/var/lib/tailscale
+    volumes:
+      - ./config/tailscale:/var/lib/tailscale
+    cap_add:
+      - NET_ADMIN
+    profiles: ["phase5"]

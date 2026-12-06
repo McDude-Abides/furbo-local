@@ -1,0 +1,40 @@
+# ── secrets / per-device values (NEVER commit) ──
+.env
+*.secret
+config/**/secrets*
+creds.txt
+
+# ── local-only detail (real IPs/MACs/hashes kept on the machine) ──
+*.local.md
+docs/LOCAL-NOTES.md
+
+# ── recovered credentials / firmware dumps ──
+firmware/
+*.bin
+*.img
+
+# ── third-party research cloned for study (unmodified upstream; nested git
+#    repos; includes offensive-security tooling) — local only, never committed ──
+reference/
+
+# ── throwaway experiments (extracted vendor .so, venvs, pcaps, probes) ──
+scratch/
+*.pcap
+*.pcapng
+
+# ── recordings / media volumes ──
+media/
+recordings/
+*.mp4
+*.mkv
+
+# ── service runtime state (commit only the hand-written config) ──
+config/frigate/*
+!config/frigate/config.yml
+config/go2rtc/*
+!config/go2rtc/go2rtc.yaml
+config/scrypted/
+config/tailscale/
+
+# ── os cruft ──
+.DS_Store
