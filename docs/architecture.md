@@ -43,11 +43,12 @@ Treat toss:    tools/toss_treat.py → ldc.cgi → `cec_motor toss` on the camer
 4. **Port 80 on the camera jams** under load; use 443 for the control CGI.
 5. **The camera has no local storage** and never records; it is a pure live source.
 
-## Not included (by decision)
-- **HomeKit / Scrypted** — tried and removed. With HomeKit Secure Video off (no iCloud,
-  per the local-only goal) it only adds "camera appears in the Apple Home app," which
-  Frigate/go2rtc already beat locally — not worth the extra service, attack surface, and
-  cross-VLAN mDNS. See the recon log.
+## Not adopted (optional)
+- **HomeKit / Scrypted** — tried, then backed out for this deployment. With HomeKit Secure
+  Video off (no iCloud, per the local-only goal) it only adds "camera appears in the Apple
+  Home app," which Frigate/go2rtc already beat locally. Kept as a **profile-gated, optional
+  path** (`--profile phase4`), documented **[NOT IMPLEMENTED/VERIFIED YET]** in
+  [ROADMAP §4](../ROADMAP.md) — the cross-VLAN mDNS pairing is the unfinished part.
 - **A dedicated Tailscale container** — redundant; the host node already provides remote
   access. The compose service is left in, profile-gated, for anyone who wants the stack as
   its own isolated tailnet node.
@@ -60,6 +61,5 @@ Treat toss:    tools/toss_treat.py → ldc.cgi → `cec_motor toss` on the camer
 | 2 | NVR (Frigate) | ✅ done |
 | 3 | Control — treat toss ✅; two-way audio ⏳ | partial |
 | 5 | Remote access (Tailscale) | ✅ via host node |
+| 4 | HomeKit via Scrypted | ⏳ optional, **not verified** — [ROADMAP §4](../ROADMAP.md) |
 | — | Non-technical phone app | ⏳ see [ROADMAP](../ROADMAP.md) |
-
-(Phase 4 HomeKit intentionally dropped.)

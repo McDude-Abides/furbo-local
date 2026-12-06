@@ -50,9 +50,19 @@ services:
       - "8099:8099"
     profiles: ["phase3"]
 
-  # --- Phase 4 (HomeKit via Scrypted) removed 2026-12-06: not wanted; added an
-  #     app + attack surface without new capability (Frigate already records/detects,
-  #     go2rtc already serves live view). See docs/recon.md. ---
+  # --- Phase 4: HomeKit via Scrypted  [NOT IMPLEMENTED / VERIFIED YET] ---
+  #     Optional, profile-gated (won't start unless you run `--profile phase4`).
+  #     Cross-VLAN mDNS pairing is unverified and HKSV should stay off (iCloud).
+  #     See ROADMAP.md §4 before using.
+  scrypted:
+    image: ghcr.io/koush/scrypted:latest
+    container_name: furbo-scrypted
+    restart: unless-stopped
+    network_mode: host          # HomeKit (HAP/mDNS) needs host networking
+    volumes:
+      - ./config/scrypted:/server/volume
+    env_file: .env
+    profiles: ["phase4"]
 
   # --- Phase 5: remote access ---
   tailscale:

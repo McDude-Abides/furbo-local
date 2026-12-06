@@ -57,6 +57,35 @@ Push our findings back to the repos we built on (fork → PR):
 
 (Each is third-party research cloned under `reference/`, which is git-ignored here.)
 
+## 4. Optional: HomeKit via Scrypted  **[NOT IMPLEMENTED / VERIFIED YET]**
+Tried, then backed out for this deployment (not wanted — it adds an app + attack surface
+without new capability). Documented here as an optional path for anyone who *does* want the
+camera in the Apple Home app. With **HomeKit Secure Video OFF** (HKSV records to iCloud —
+against the local-only principle), this only adds live view + Siri in Apple Home; Frigate
+still does all recording/detection.
+
+What worked in the trial:
+- `scrypted` container (compose, profile `phase4`), host networking, UI on `:10443`
+  (HTTPS, self-signed cert).
+- Admin account can be created via the API on first run:
+  `POST https://<HOST>:10443/login` with JSON `{"username","password"}` when
+  `GET /login` shows `hasLogin:false`.
+- Reachable over Tailscale even though host UFW blocks the LAN IP (`tailscale0` isn't filtered).
+- Plan: add the camera in Scrypted as `rtsp://localhost:8554/furbo` (reuse go2rtc — keep
+  one consumer on the camera), install the HomeKit plugin, set a fixed HAP port.
+
+Not finished / unverified:
+- **Cross-VLAN mDNS pairing — the blocker.** The Apple TV home hub is on the IoT VLAN
+  (`<APPLETV_IP>`) while the host is on `<HOST_SUBNET>`; HomeKit discovery (mDNS/HAP)
+  doesn't cross VLANs. Needs UniFi multicast-DNS (Bonjour) reflection between the two
+  networks, an inter-VLAN firewall allow for the HAP port, and a UFW allow for the HAP
+  port + `5353/udp`. Not completed.
+- End-to-end pairing in the Apple Home app never verified.
+- Keep HKSV off to stay cloud-free.
+
+The `scrypted` service in `docker-compose.yml` is profile-gated (`--profile phase4`) and
+does not start by default.
+
 ## Later / maybe
 - Native iOS/macOS client (WebRTC live, Frigate recordings, treat) — superset of the PWA.
 - Migrate the host to a Raspberry Pi 5 (everything is containerized + `.env`-driven, so
