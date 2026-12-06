@@ -5,9 +5,10 @@ cloud, no account, no phone-home — with local live view, NVR recording, person
 detection, remote treat-tossing, and remote access over Tailscale.
 
 > **Why:** own your camera's video locally — full stop. The feed and recordings should
-> live on hardware you control, not on a vendor's servers. This project rebuilds the
-> camera's useful functions as local services so it works the way it should, with all
-> data staying on your hardware.
+> live on hardware you control, not a vendor's servers. (This particular model's
+> cloud/P2P path happens to terminate in China, but the driver here is local ownership,
+> not where the servers sit.) This project rebuilds the camera's useful functions as
+> local services so it works the way it should, with all data staying on your hardware.
 
 ## Status — working
 
